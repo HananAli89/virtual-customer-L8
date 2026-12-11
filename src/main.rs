@@ -4,6 +4,9 @@ use std::env;
 use std::thread;
 use std::time::{Duration, Instant};
 
+// Catalog prices from product-service (src/data.rs), in product ID order (1-10)
+const PRICES: [f32; 10] = [1099.99, 429.99, 649.99, 1999.99, 379.99, 179.99, 899.99, 449.99, 649.99, 79.99];
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let order_service_url =
         env::var("ORDER_SERVICE_URL").unwrap_or_else(|_| "http://localhost:3000".to_string());
@@ -57,9 +60,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         items.append(
             &mut (0..number_of_items)
                 .map(|_| {
-                    let product_id = rand::thread_rng().gen_range(1..10);
-                    let quantity = rand::thread_rng().gen_range(1..5);
-                    let price = rand::thread_rng().gen_range(1.0..100.0);
+                    let product_id = rand::thread_rng().gen_range(1..=10);
+                    let quantity = rand::thread_rng().gen_range(1..3);
+                    let price = PRICES[(product_id - 1) as usize];
 
                     Item {
                         product_id,
